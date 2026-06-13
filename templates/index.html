@@ -1,113 +1,396 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Vault | Premium Credential Manager</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0f172a; /* Slate 900 */
+            --card-bg: rgba(30, 41, 59, 0.7); /* Slate 800 semi-transparent */
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc; /* Slate 50 */
+            --text-muted: #94a3b8; /* Slate 400 */
+            --primary: #3b82f6; /* Blue 500 */
+            --primary-hover: #2563eb; /* Blue 600 */
+            --danger: #ef4444; /* Red 500 */
+            --danger-hover: #dc2626; /* Red 600 */
+            --accent-glow: rgba(59, 130, 246, 0.5);
+        }
 
-<title>Secure Vault</title>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            /* Background glowing orbs effect */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.15), transparent 25%);
+            background-attachment: fixed;
+        }
 
-body{
-    font-family:Arial;
-    margin:40px;
-}
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
 
-table{
-    width:100%;
-    border-collapse:collapse;
-}
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
 
-th,td{
-    border:1px solid #ddd;
-    padding:10px;
-}
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
 
-th{
-    background:#f5f5f5;
-}
+        .subtitle {
+            color: var(--text-muted);
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
 
-input{
-    padding:8px;
-    margin:5px;
-}
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        .flash-msg {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInDown 0.4s ease-out;
+        }
 
-button{
-    padding:8px;
-}
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-</style>
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+        }
 
+        /* Form Layout */
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        input:focus ~ i {
+            color: var(--primary);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Credentials Grid */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+
+        .credentials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .cred-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cred-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(96, 165, 250, 0.3);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .cred-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .cred-service {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cred-service i {
+            font-size: 1rem;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 6px 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            transform: translateY(0);
+        }
+
+        .cred-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-family: monospace;
+            font-size: 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+            word-break: break-all;
+        }
+
+        .password-value {
+            filter: blur(4px);
+            transition: filter 0.3s;
+            cursor: pointer;
+        }
+
+        .password-value:hover {
+            filter: blur(0);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
 </head>
-
 <body>
 
-<h1>Secure Vault</h1>
+<div class="container">
+    <header>
+        <h1><i class="fa-solid fa-shield-halved"></i> Secure Vault</h1>
+        <p class="subtitle">Premium Credential Management</p>
+    </header>
 
-{% for msg in get_flashed_messages() %}
-<p><b>{{ msg }}</b></p>
-{% endfor %}
+    <div class="flash-messages">
+        {% for msg in get_flashed_messages() %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ msg }}</div>
+        {% endfor %}
+    </div>
 
-<form action="/add" method="POST">
+    <!-- Add Credential Form -->
+    <div class="glass-card">
+        <h2 style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 500;">Add New Credential</h2>
+        <form action="/add" method="POST">
+            <div class="form-row">
+                <div class="input-group">
+                    <input type="text" name="service" placeholder="Service Name (e.g. Netflix)" required>
+                    <i class="fa-solid fa-globe"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" name="username" placeholder="Username / Email" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" name="password" placeholder="Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                
+                <button type="submit">
+                    <i class="fa-solid fa-plus"></i> Save
+                </button>
+            </div>
+        </form>
+    </div>
 
-<input
-type="text"
-name="service"
-placeholder="Service"
-required>
+    <!-- Stored Credentials -->
+    <div class="section-header">
+        <h2 style="font-size: 1.5rem; font-weight: 600;">Your Vault</h2>
+        <span style="color: var(--text-muted); font-size: 0.9rem;">{{ records|length }} items</span>
+    </div>
 
-<input
-type="text"
-name="username"
-placeholder="Username"
-required>
+    <div class="credentials-grid">
+        {% if records %}
+            {% for row in records %}
+            <div class="cred-card">
+                <div class="cred-header">
+                    <div class="cred-service">
+                        <i class="fa-solid fa-key"></i> {{ row[1] }}
+                    </div>
+                    <a href="/delete/{{ row[0] }}" class="btn-delete" title="Delete">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </a>
+                </div>
+                
+                <div class="cred-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Username</span>
+                        <span class="detail-value">{{ row[2] }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Password</span>
+                        <!-- Password is blurred by default, unblurs on hover -->
+                        <span class="detail-value password-value" title="Hover to reveal">{{ row[3] }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-box-open"></i>
+                <p>Your vault is empty. Add a credential above to get started.</p>
+            </div>
+        {% endif %}
+    </div>
 
-<input
-type="text"
-name="password"
-placeholder="Password"
-required>
-
-<button type="submit">
-Save
-</button>
-
-</form>
-
-<hr>
-
-<table>
-
-<tr>
-<th>ID</th>
-<th>Service</th>
-<th>User</th>
-<th>Password</th>
-<th>Action</th>
-</tr>
-
-{% for row in records %}
-
-<tr>
-
-<td>{{ row[0] }}</td>
-<td>{{ row[1] }}</td>
-<td>{{ row[2] }}</td>
-<td>{{ row[3] }}</td>
-
-<td>
-
-<a href="/delete/{{ row[0] }}">
-Delete
-</a>
-
-</td>
-
-</tr>
-
-{% endfor %}
-
-</table>
+</div>
 
 </body>
-
 </html>
