@@ -297,6 +297,36 @@
             opacity: 0.5;
         }
 
+        /* Generate Button */
+        .btn-generate {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-generate:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        
+        .input-group input[type="password"],
+        .input-group input[type="text"] {
+            padding-right: 90px; /* Make room for the button */
+        }
+
         /* Responsive */
         @media (max-width: 600px) {
             .form-row {
@@ -339,8 +369,11 @@
                 </div>
                 
                 <div class="input-group">
-                    <input type="password" name="password" placeholder="Password" required>
+                    <input type="text" name="password" id="passwordField" placeholder="Password" required>
                     <i class="fa-solid fa-lock"></i>
+                    <button type="button" class="btn-generate" onclick="generatePassword()" title="Generate Secure Password">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 5px;"></i> Auto
+                    </button>
                 </div>
                 
                 <button type="submit">
@@ -392,5 +425,34 @@
 
 </div>
 
+<script>
+    function generatePassword() {
+        const btn = document.querySelector('.btn-generate');
+        const icon = btn.querySelector('i');
+        const passInput = document.getElementById('passwordField');
+        
+        icon.className = 'fa-solid fa-spinner fa-spin';
+        
+        fetch('/generate')
+            .then(response => response.text())
+            .then(password => {
+                passInput.value = password;
+                
+                // Add a small success effect
+                passInput.style.borderColor = '#34d399';
+                passInput.style.boxShadow = '0 0 0 3px rgba(52, 211, 153, 0.2)';
+                
+                setTimeout(() => {
+                    icon.className = 'fa-solid fa-wand-magic-sparkles';
+                    passInput.style.borderColor = 'var(--card-border)';
+                    passInput.style.boxShadow = 'none';
+                }, 1000);
+            })
+            .catch(error => {
+                console.error('Error generating password:', error);
+                icon.className = 'fa-solid fa-wand-magic-sparkles';
+            });
+    }
+</script>
 </body>
 </html>
